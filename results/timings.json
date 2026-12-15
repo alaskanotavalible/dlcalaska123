@@ -1,0 +1,15 @@
+{
+  "LogReg": {
+    "train_s": 45.7
+  },
+  "HGB": {
+    "train_s": 17.6
+  },
+  "MLP": {
+    "params": 57857,
+    "train_s": 390.7,
+    "train_s_std": 23.9,
+    "train_s_total_all_seeds": 1172.1,
+    "epochs_mean": 29.7
+  }
+}

@@ -1,0 +1,14 @@
+Finding,Count,Where / detail,Conclusion
+"Empty rows (no values, no label)",0.0,Thu-AM file,Not flows; drop on load.
+Exact duplicate rows (features + label),331200.0,11.7% of rows,A random split would put copies in train and test -> inflated scores. Remove BEFORE splitting.
+Feature vectors with conflicting labels,719.0,7144 rows,"Same input, different target = label noise; cannot both be right. Handle before splitting."
+  ... of which benign vs attack,719.0,7144 rows,These directly contradict the binary target.
+NaN values,1358.0,Flow Bytes/s,Must be imputed; imputer fitted on train only.
+Infinity values,4376.0,"Flow Bytes/s, Flow Packets/s",Division by zero duration in CICFlowMeter; convert to NaN and impute.
+Negative values in non-negative columns,2446321.0,"Flow Duration, Flow Bytes/s, Flow Packets/s, Flow IAT Mean, Flow IAT Max, Flow IAT Min, Fwd IAT Min, Fwd Header Length, Bwd Header Length, Fwd Header Length.1, Init_Win_bytes_forward, Init_Win_bytes_backward, min_seg_size_forward",Physically impossible (except -1 = 'not observed' for window sizes): clip at 0 + flag.
+Constant columns,8.0,"Bwd PSH Flags, Bwd URG Flags, Fwd Avg Bytes/Bulk, Fwd Avg Packets/Bulk, Fwd Avg Bulk Rate, Bwd Avg Bytes/Bulk, Bwd Avg Packets/Bulk, Bwd Avg Bulk Rate",Carry no information; removed by a variance filter fitted on train.
+Columns identical to another column,7.0,"Subflow Fwd Packets, Subflow Bwd Packets, Avg Fwd Segment Size, Avg Bwd Segment Size, SYN Flag Count, CWE Flag Count, Fwd Header Length.1",Redundant; drop before deduplication (incl. Fwd Header Length.1).
+Labels with broken characters,3.0,"Web Attack - Brute Force, Web Attack - Sql Injection, Web Attack - XSS",cp1252 en dash; repair to 'Web Attack - ...'.
+Destination Port in features,1.0,see 1.7,Several attacks always hit one port -> shortcut; port is testbed-specific. Drop.
+Very rare classes (< 100 rows),3.0,"Infiltration, Web Attack ï¿½ Sql Injection, Heartbleed",Too few for reliable per-class metrics; report as counts only.
+Class imbalance (attack share),19.7,% of rows,Accuracy is misleading; use PR-AUC and class weighting.

@@ -1,0 +1,9 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & PR-AUC & F1 & Prec. & Recall & FPR & ROC-AUC & Train (s) & Infer. (ms/10k) \\
+\midrule
+LogReg & 0.9765 & 0.9350 & 0.9314 & 0.9385 & 1.247\% & 0.9957 & 46 & 0.5 \\
+HGB & 0.9993 & 0.9963 & 0.9978 & 0.9948 & 0.039\% & 0.9999 & 18 & 15.2 \\
+MLP (3 seeds) & 0.9997$\pm$0.0000 & 0.9943$\pm$0.0002 & 0.9962$\pm$0.0003 & 0.9925$\pm$0.0003 & 0.069\%$\pm$0.006\% & 0.9999$\pm$0.0000 & 391 & 6.6 \\
+\bottomrule
+\end{tabular}
