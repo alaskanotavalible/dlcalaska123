@@ -11,7 +11,7 @@ notebooks/   01_data_audit  02_cleaning_and_splits  03_baselines  04_mlp  05_eva
 src/         common.py (loading, hashing, metrics), mlp_model.py (MLP class, written by notebook 04)
 tools/       make_synthetic.py (small fake dataset for a quick smoke test)
 report/      main.tex (IEEE template) + generated/ (tables, numbers) + figures/  <- written by the notebooks
-artifacts/   split manifest, fitted preprocessor, split arrays          (created when you run; not in git)
+artifacts/   split manifest (in git), fitted preprocessor, split arrays (created when you run; not in git)
 models/      trained models                                              (created when you run; not in git)
 results/     csv/json results                                            (created when you run)
 data/        put the dataset here                                        (NOT in git, NOT in Moodle)
@@ -81,11 +81,11 @@ The synthetic numbers mean nothing. Delete `artifacts/ models/ results/` before 
 
 | | |
 |---|---|
-| CPU | *fill in (e.g. Intel i5-1135G7, 4 cores / 8 threads)* |
-| RAM | *fill in* |
+| CPU | Apple M1, 8 cores (4 performance + 4 efficiency) |
+| RAM | 8 GB |
 | GPU | none (CPU only) |
-| OS | *fill in* |
-| Total run time | *fill in* |
+| OS | macOS 27.2, Python 3.12 |
+| Total run time | about 26 min (01: 50 s, 02: 68 s, 03: 144 s, 04: 1179 s, 05: 11 s, 06: 100 s) |
 
 ## 6. Report
 

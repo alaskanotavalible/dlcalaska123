@@ -12,7 +12,7 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\gentab}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{\textcolor{red}{run notebooks: #1}}}
 \newcommand{\genfig}[2]{\IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{\fbox{\textcolor{red}{figure \detokenize{#1} missing}}}}
-\newcommand{\repo}{\todo{https://github.com/USERNAME/DLC\_A1}}
+\newcommand{\repo}{\url{https://github.com/alaskanotavalible/dlcalaska123}}
 
 \begin{document}
 
@@ -59,10 +59,11 @@ inflates the results. Code and notebooks: \repo.
 
 % ---------------------------------------------------------------------------
 \section{Data}
-We used \texttt{MachineLearningCSV.zip} (checked with \texttt{md5sum}): eight CSV files, one per capture
-session, with 78 CICFlowMeter features and a \texttt{Label} column. The task is binary
+We used the eight CSV files of \texttt{MachineLearningCSV}, one per capture session. They were taken
+from a public mirror of the official archive, checked against the mirror's SHA-256 hashes, and contain
+\val{rawRows} rows, the same number as the official release. Each file has 78 CICFlowMeter features and a \texttt{Label} column. The task is binary
 (\texttt{BENIGN}\,=\,0, any attack\,=\,1), and the original label is kept for per-attack analysis.
-The data was used in full; it was not reduced. \todo{if you had to subsample because of RAM, say so here}
+The data was used in full; it was not reduced.
 
 \textbf{Audit.} The files contain \val{rawRows} rows. \val{emptyRows} of them are completely empty
 (trailing rows of the Thursday-morning file), which leaves \val{labelledRows} labelled flows.
@@ -203,10 +204,14 @@ The validation set exists for this purpose.
 
 The final configuration was trained with seeds 42, 43 and 44. Fig.~\ref{fig:curves} shows the learning
 curves. The validation PR-AUC was \val{mlpValAPmean}\,$\pm$\,\val{mlpValAPstd} (mean $\pm$ std).
-Training took \val{mlpTrainS}\,s per seed on \todo{CPU model, cores, RAM}.
+Training took \val{mlpTrainS}\,s per seed on an Apple M1 CPU (8 cores, 4 performance and 4 efficiency),
+8\,GB RAM, no GPU.
 
-\textbf{Seed variation (Q).} \todo{Compare the std across seeds with the PR-AUC gap between the MLP and
-HGB. If the gap is smaller than about 2 std, the difference between the models is not meaningful.}
+\textbf{Seed variation (Q).} The three seeds differ very little: the validation PR-AUC ranges from 0.99975
+to 0.99976 (std about $6\cdot10^{-6}$), and the test PR-AUC std rounds to 0.0000. The test PR-AUC gap
+between the MLP and HGB (0.0004) is therefore far larger than 2 std, so the MLP ranks flows slightly
+better than HGB. The seed std measures only training randomness, not the sampling noise of the test set,
+so this gap should still be read as small.
 
 \begin{figure}[t]
 \centering\genfig{fig_learning_curves.png}{\columnwidth}
@@ -228,11 +233,17 @@ inference time is for a batch of 10{,}000 flows.}
 \centering\footnotesize\resizebox{\textwidth}{!}{\gentab{tab_test_metrics}}
 \end{table*}
 
-\todo{2--3 sentences: which model has the highest PR-AUC and F1, and how large the gaps are; whether
-the MLP beats HGB by more than its seed variation. Use the numbers in Table~\ref{tab:test}.}
+The MLP has the highest test PR-AUC (\val{testPRAUCMLP} against \val{testPRAUCHGB} for HGB), a gap
+well beyond its seed variation. At the threshold chosen on validation, however, HGB is the better
+classifier: its F1 is \val{testF1HGB} against \val{testF1MLP}, and its FPR is \val{testFPRpctHGB}\,\%
+against \val{testFPRpctMLP}\,\%, i.e.\ the MLP raises almost twice as many false alarms. Logistic
+regression is clearly weaker (PR-AUC \val{testPRAUCLR}, FPR \val{testFPRpctLR}\,\%), so the task is
+not linearly separable in our feature space.
 HGB needed \val{trainHGB}\,s to train, against \val{trainMLP}\,s per seed for the MLP, and its
 inference time was \val{inferHGB}\,ms per 10{,}000 flows, against \val{inferMLP}\,ms for the MLP.
-\todo{state whether the MLP is worth its cost}
+The MLP takes about 22 times longer to train, and at its operating point it does not detect more
+attacks than HGB, while raising more false alarms. Its faster inference does not matter at these
+speeds. For this data the MLP is not worth its extra cost.
 
 Fig.~\ref{fig:cm} shows the confusion matrix of \val{bestModel}, and Table~\ref{tab:perlabel} shows its
 recall per attack label. Heartbleed, SQL Injection and Infiltration have only a few test examples, so
@@ -252,9 +263,15 @@ they are reported as counts and we draw no conclusions from them.
 
 \textbf{Error analysis.} The best model produced \val{nFN} false negatives and \val{nFP} false positives.
 We inspected the ten lowest-scored missed attacks and the ten highest-scored false alarms
-(notebook~05). \todo{Which families are missed (likely candidates: Infiltration, Bot, web attacks,
-slow DoS)? What do the missed flows share? E.g.\ short flows with few packets, or window sizes and byte
-counts that look like benign web traffic. On which days are the false alarms?}
+(notebook~05). In relative terms, Bot is missed most often: only 112 of 210 Bot flows are detected
+(recall 0.53). Its command-and-control traffic runs over ordinary HTTP and looks like benign web
+traffic. Web Attack -- Brute Force (0.89) and SSH-Patator (0.93) follow. In absolute terms, DoS Hulk
+contributes most misses (161 of \val{nFN}) because it is by far the largest attack class. The
+inspected missed flows are mostly short flows with two to five forward packets and little or no payload,
+or long flows that are idle most of the time. Their packet counts, sizes and window values match benign
+keep-alive or handshake flows. The highest-scored false alarms come from all five days, including the
+benign-only Monday, and have scores above 0.998. Such confident errors point to benign flows whose
+statistics are identical in shape to attack flows, or to residual label noise~\cite{engelen2021}.
 
 \textbf{Why PR-AUC (Q).} Attacks are the minority class, so accuracy is dominated by benign flows: a
 model that predicts ``benign'' for everything already reaches about \val{attackPct}\,\% error.
@@ -264,11 +281,13 @@ true detections, which is what a SOC experiences~\cite{saito2015}.
 
 \textbf{False alarms per day (Q).} The best model has an FPR of
 \val{bestFPRpct}\,\%. For a SOC that sees $10^6$ flows per
-day, which are almost all benign, this gives about \val{alarmsBest} false alarms per day.
-\todo{one sentence: is this manageable for analysts?}
+day, which are almost all benign, this gives about \val{alarmsBest} false alarms per day, roughly 30
+per hour. This is too many for analysts to triage one by one, and a real enterprise network sees far
+more than $10^6$ flows per day. The detector is usable only with alert aggregation and prioritisation,
+or as a filter in front of other checks.
 
 \textbf{The vendor's claim (Q).} Our best model also reaches an accuracy of \val{bestAccuracy}, yet
-they still miss whole attack families and raise thousands of false alarms per day. A 99.9\,\% accuracy
+it still misses almost half of the Bot flows and raises hundreds of false alarms per million flows. A 99.9\,\% accuracy
 figure gives neither the false-alarm rate nor the recall per attack, and without the split procedure it
 may be inflated by duplicates (Section~\ref{sec:leak}). The claim is therefore not meaningful on its own.
 The vendor should report PR-AUC, FPR and recall per attack on a deduplicated split.
@@ -288,13 +307,18 @@ Table~\ref{tab:leak} compares the two pipelines.
 \centering\footnotesize\gentab{tab_leakage}
 \end{table}
 
-The naive numbers are higher because many naive test rows are copies of training rows. For these rows
-the model only has to recall a label it has already seen, not generalise to new traffic. In addition,
-the scaler and imputer have seen the test rows. The naive test set is therefore easier than real
-traffic, and its scores measure memorisation. They must not be reported as detection performance.
-\todo{Which metric changed most? Usually the ERROR metrics change most in relative terms (FPR, 1$-$recall,
-1$-$precision), because the duplicated rows are the easy, frequent flows. Accuracy and ROC-AUC barely
-move because they are already near 1. Name the metric and give the numbers.}
+The result is less one-sided than expected. Leakage inflates recall: the naive pipeline misses 0.31\,\%
+of the attacks against 0.52\,\% for the clean one, about 40\,\% fewer misses, because many naive test
+attacks are copies of training rows. For these rows the model only has to recall a label it has already
+seen. PR-AUC also rises slightly (\val{naivePRAUC} against \val{testPRAUCHGB}). The false-positive rate,
+however, moves the other way and changes most in relative terms: \val{naiveFPRpct}\,\% against
+\val{testFPRpctHGB}\,\%, 3.5 times higher, and precision and F1 fall with it. The naive pipeline keeps
+the \val{confRows} rows with conflicting labels, so identical flows labelled benign and attack appear in
+both training and test sets, and some of them must be misclassified. Accuracy and ROC-AUC barely move
+because they are already close to 1. The two pipelines are also scored on different test sets, so the
+table does not isolate a single effect. The main lesson is that the naive scores mix memorisation with
+label noise and cannot be compared with a clean evaluation, and that neither accuracy nor ROC-AUC
+reveals the difference.
 
 \textbf{Detecting leakage in someone else's paper (Q).} A reviewer can check whether the paper reports
 deduplication and the order of the steps. They can re-split the public data and count the test rows
@@ -322,9 +346,10 @@ change the results slightly.
 % ---------------------------------------------------------------------------
 \section{Conclusion}
 After deduplication and leakage-free splitting, \val{bestModel} detects most CIC-IDS2017 attacks
-with a test PR-AUC of \val{bestPRAUC}, but it misses \todo{families} and produces about
-\val{alarmsBest} false alarms per million flows. The MLP \todo{does / does not} justify its extra cost
-over gradient boosting. A naive pipeline tests on copies of its training rows for
+with a test PR-AUC of \val{bestPRAUC}, but it misses almost half of the Bot flows and some web brute-force
+and SSH-Patator flows, and it produces about \val{alarmsBest} false alarms per million flows. The MLP
+does not justify its extra cost over gradient boosting, which reaches a higher F1 and a lower
+false-positive rate in a fraction of the training time. A naive pipeline tests on copies of its training rows for
 \val{naiveCopiesPct}\,\% of its test set. The vendor's 99.9\,\% accuracy is therefore no evidence of
 quality: the company should ask for PR-AUC, FPR and per-attack recall on a deduplicated, independent
 split.
@@ -373,8 +398,7 @@ Every screenshot shows the code cell, its output and the execution counter.
 
 \section{Contribution Statement and Disclosure}
 \textbf{Contribution.} Single-member team: \todo{name} carried out all parts of the work (data audit,
-cleaning, models, evaluation, report). Commits: \todo{list commit hashes, e.g.\ \texttt{a1b2c3d} audit,
-\dots}.
+cleaning, models, evaluation, report). Commits: \texttt{f08314b} setup, \texttt{0f10b48} audit, \texttt{0a9401c} cleaning and splits, \texttt{1081cf9} baselines, \texttt{e6ac83e} MLP, \texttt{8c93b34} evaluation, \texttt{639b9bc} leakage experiment, \texttt{40d7462} report draft, followed by the commit that adds the results of the full run.
 
 \textbf{Reused code, data and models.} The data is CIC-IDS2017 MachineLearningCSV~\cite{sharafaldin2018}.
 Libraries: PyTorch~\cite{paszke2019}, scikit-learn~\cite{pedregosa2011}, pandas, NumPy, matplotlib.
