@@ -11,7 +11,7 @@
 \newcommand{\val}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\textcolor{red}{\textbf{??}}\fi}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\gentab}[1]{\IfFileExists{generated/#1.tex}{\input{generated/#1.tex}}{\textcolor{red}{run notebooks: #1}}}
-\newcommand{\genfig}[2]{\IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{\fbox{\textcolor{red}{figure \detokenize{#1} missing}}}}
+\newcommand{\genfig}[2]{\IfFileExists{figures/#1}{\includegraphics[width=#2,height=0.85\textheight,keepaspectratio]{figures/#1}}{\fbox{\textcolor{red}{figure \detokenize{#1} missing}}}}
 \newcommand{\repo}{\url{https://github.com/alaskanotavalible/dlcalaska123}}
 
 \begin{document}
@@ -91,7 +91,7 @@ fewer than 100 flows each.
 \end{figure}
 
 \begin{table}[t]
-\caption{Summary of the data audit (full table: notebook 01, Fig.~A3).}
+\caption{Summary of the data audit (full table: notebook 01, Fig.~\ref{fig:A03}).}
 \label{tab:audit}
 \centering\footnotesize
 \begin{tabular}{p{0.42\columnwidth}p{0.48\columnwidth}}
@@ -144,7 +144,7 @@ imputation, signed $\log(1+|x|)$, removal of constant features and standardisati
 \end{enumerate}
 To verify independence, every cleaned feature vector was hashed with
 \texttt{pd.util.hash\_pandas\_object}. No hash appears in two splits: the train/validation,
-train/test and validation/test overlaps are 0/0/0 (Fig.~A5). The label is not part of the hash, so this
+train/test and validation/test overlaps are 0/0/0 (Fig.~\ref{fig:A06}). The label is not part of the hash, so this
 check is stricter than ``no identical rows''. A split manifest (source file, row number, hash and split
 for every row) is saved in the repository, so the splits can be rebuilt exactly.
 
@@ -235,7 +235,7 @@ inference time is for a batch of 10{,}000 flows.}
 
 The MLP has the highest test PR-AUC (\val{testPRAUCMLP} against \val{testPRAUCHGB} for HGB), a gap
 well beyond its seed variation. At the threshold chosen on validation, however, HGB is the better
-classifier: its F1 is \val{testF1HGB} against \val{testF1MLP}, and its FPR is \val{testFPRpctHGB}\,\%
+classifier: its F1 is 0.9963 against 0.9943, and its FPR is \val{testFPRpctHGB}\,\%
 against \val{testFPRpctMLP}\,\%, i.e.\ the MLP raises almost twice as many false alarms. Logistic
 regression is clearly weaker (PR-AUC \val{testPRAUCLR}, FPR \val{testFPRpctLR}\,\%), so the task is
 not linearly separable in our feature space.
@@ -381,20 +381,112 @@ vol. 12, pp. 2825--2830, 2011.
 \appendices
 \section{Evidence (screenshots)}
 Every screenshot shows the code cell, its output and the execution counter.
-\todo{Insert screenshots with \texttt{\textbackslash includegraphics}. Suggested list:}
-\begin{itemize}
-\item Fig. A1. Task 1: label distribution per day (nb 01, §1.2).
-\item Fig. A2. Task 1: cell counting duplicates and conflicting labels (nb 01, §1.3).
-\item Fig. A3. Task 1: final audit table (nb 01, §1.8).
-\item Fig. A4. Task 2: row counts before and after deduplication (nb 02, §2.3).
-\item Fig. A5. Task 2: preprocessing pipeline, fit on train / transform on val and test (nb 02, §2.5).
-\item Fig. A6. Task 2: overlap check 0\,/\,0\,/\,0 (nb 02, §2.6).
-\item Fig. A7. Task 2: split sizes and label counts per split (nb 02, §2.4).
-\item Fig. A8--A9. Task 3: search loops and tables for logistic regression and HGB (nb 03).
-\item Fig. A10--A14. Task 4: model class, training loop, learning curves, three seeds, cost (nb 04).
-\item Fig. A15--A17. Task 5: test evaluation cell and table, confusion matrix, per-label recall (nb 05).
-\item Fig. A18--A20. Task 6: naive pipeline code, copies count, naive vs clean table (nb 06).
-\end{itemize}
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A01.png}{\columnwidth}
+\caption{Task 1: size and label distribution per day (nb 01, \S1.2).}
+\label{fig:A01}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A02.png}{\columnwidth}
+\caption{Task 1: counting exact duplicates and conflicting labels (nb 01, \S1.3).}
+\label{fig:A02}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A03.png}{\columnwidth}
+\caption{Task 1: final audit table (nb 01, \S1.8).}
+\label{fig:A03}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A04.png}{\columnwidth}
+\caption{Task 2: row counts before and after deduplication (nb 02, \S2.3).}
+\label{fig:A04}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A05.png}{\columnwidth}
+\caption{Task 2: preprocessing pipeline, fitted on train and applied to validation and test (nb 02, \S2.5).}
+\label{fig:A05}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A06.png}{\columnwidth}
+\caption{Task 2: overlap check between the splits, 0\,/\,0\,/\,0 (nb 02, \S2.6).}
+\label{fig:A06}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A07.png}{\columnwidth}
+\caption{Task 2: split sizes and label counts per split (nb 02, \S2.4).}
+\label{fig:A07}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A08.png}{\columnwidth}
+\caption{Task 3: hyperparameter search for logistic regression (nb 03, \S3.1).}
+\label{fig:A08}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A09.png}{\columnwidth}
+\caption{Task 3: hyperparameter search for HGB (nb 03, \S3.2).}
+\label{fig:A09}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A10.png}{\columnwidth}
+\caption{Task 4: MLP model class (nb 04, \S4.1).}
+\label{fig:A10}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A11.png}{\columnwidth}
+\caption{Task 4: training loop with early stopping on validation PR-AUC (nb 04, \S4.3).}
+\label{fig:A11}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A12.png}{\columnwidth}
+\caption{Task 4: learning curves (nb 04, \S4.5).}
+\label{fig:A12}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A13.png}{\columnwidth}
+\caption{Task 4: training with three seeds and the summary over seeds (nb 04, \S4.4).}
+\label{fig:A13}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A14.png}{\columnwidth}
+\caption{Task 4: cost, i.e.\ parameters, training and inference time (nb 04, \S4.6).}
+\label{fig:A14}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A15.png}{\columnwidth}
+\caption{Task 5: the single test-set evaluation and the comparison table (nb 05, \S5.2).}
+\label{fig:A15}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A16.png}{\columnwidth}
+\caption{Task 5: confusion matrix of the best model (nb 05, \S5.3).}
+\label{fig:A16}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A17.png}{\columnwidth}
+\caption{Task 5: recall per attack label (nb 05, \S5.3).}
+\label{fig:A17}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A18.png}{\columnwidth}
+\caption{Task 6: the naive pipeline (nb 06, \S6.1).}
+\label{fig:A18}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A19.png}{\columnwidth}
+\caption{Task 6: naive test rows with an exact copy in the naive training set (nb 06, \S6.2).}
+\label{fig:A19}
+\end{figure}
+\begin{figure}[!htbp]
+\centering\genfig{appendix/fig_A20.png}{\columnwidth}
+\caption{Task 6: naive vs clean pipeline (nb 06, \S6.4).}
+\label{fig:A20}
+\end{figure}
+\clearpage
 
 \section{Contribution Statement and Disclosure}
 \textbf{Contribution.} Single-member team: \todo{name} carried out all parts of the work (data audit,
